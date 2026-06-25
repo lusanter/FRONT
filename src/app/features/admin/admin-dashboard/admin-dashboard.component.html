@@ -1,0 +1,162 @@
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <h2>UTP Evalúa</h2>
+      <span class="badge">Administrador</span>
+    </div>
+    <nav class="nav-menu">
+      <button [class.active]="currentTab === 'docentes'" (click)="currentTab = 'docentes'">Profesores</button>
+      <button [class.active]="currentTab === 'cursos'" (click)="currentTab = 'cursos'">Cursos</button>
+      <button [class.active]="currentTab === 'talleres'" (click)="currentTab = 'talleres'">Talleres</button>
+      <button class="logout-btn" (click)="logout()">Cerrar Sesión</button>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <h1>Panel de Administración</h1>
+    </header>
+
+    <div class="content-area">
+      <!-- Panel Docentes -->
+      <div *ngIf="currentTab === 'docentes'" class="panel slide-in">
+        <div class="panel-header">
+          <h2>Profesores Registrados</h2>
+          <button class="btn btn-primary" (click)="openDocenteModal()">+ Nuevo Profesor</button>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Facultad</th>
+                <th>Calificación</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let docente of docentes">
+                <td>{{ docente.id }}</td>
+                <td>{{ docente.nombre }}</td>
+                <td>{{ docente.facultad }}</td>
+                <td><span class="score">{{ docente.calificacionPromedio }} ⭐</span></td>
+                <td>
+                  <button class="btn-icon btn-edit" (click)="openDocenteModal(docente)">✎</button>
+                  <button class="btn-icon btn-delete" (click)="deleteDocente(docente.id)">🗑</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Panel Cursos -->
+      <div *ngIf="currentTab === 'cursos'" class="panel slide-in">
+        <div class="panel-header">
+          <h2>Cursos Registrados</h2>
+          <button class="btn btn-primary" (click)="openCursoModal()">+ Nuevo Curso</button>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Carrera</th>
+                <th>Calificación</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let curso of cursos">
+                <td>{{ curso.id }}</td>
+                <td>{{ curso.nombre }}</td>
+                <td>{{ curso.carrera }}</td>
+                <td><span class="score">{{ curso.calificacionPromedio }} ⭐</span></td>
+                <td>
+                  <button class="btn-icon btn-edit" (click)="openCursoModal(curso)">✎</button>
+                  <button class="btn-icon btn-delete" (click)="deleteCurso(curso.id)">🗑</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Panel Talleres -->
+      <div *ngIf="currentTab === 'talleres'" class="panel slide-in">
+        <div class="panel-header">
+          <h2>Talleres Registrados</h2>
+          <button class="btn btn-primary" (click)="openTallerModal()">+ Nuevo Taller</button>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Fecha</th>
+                <th>Calificación</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let taller of talleres">
+                <td>{{ taller.id }}</td>
+                <td>{{ taller.nombre }}</td>
+                <td>{{ taller.fecha }}</td>
+                <td><span class="score">{{ taller.calificacionPromedio }} ⭐</span></td>
+                <td>
+                  <button class="btn-icon btn-edit" (click)="openTallerModal(taller)">✎</button>
+                  <button class="btn-icon btn-delete" (click)="deleteTaller(taller.id)">🗑</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-overlay" *ngIf="showDocenteModal">
+      <div class="modal-content">
+        <h3>{{ newDocente.id ? 'Editar' : 'Nuevo' }} Profesor</h3>
+        <div class="form-group"><label>Nombre</label><input [(ngModel)]="newDocente.nombre" class="input-control"></div>
+        <div class="form-group"><label>Facultad</label><input [(ngModel)]="newDocente.facultad" class="input-control"></div>
+        <div class="form-group"><label>Departamento</label><input [(ngModel)]="newDocente.departamento" class="input-control"></div>
+        <div class="form-group"><label>URL de Foto</label><input [(ngModel)]="newDocente.fotoUrl" class="input-control"></div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" (click)="showDocenteModal = false">Cancelar</button>
+          <button class="btn btn-primary" (click)="saveDocente()">Guardar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" *ngIf="showCursoModal">
+      <div class="modal-content">
+        <h3>{{ newCurso.id ? 'Editar' : 'Nuevo' }} Curso</h3>
+        <div class="form-group"><label>Nombre</label><input [(ngModel)]="newCurso.nombre" class="input-control"></div>
+        <div class="form-group"><label>Carrera</label><input [(ngModel)]="newCurso.carrera" class="input-control"></div>
+        <div class="form-group"><label>Facultad</label><input [(ngModel)]="newCurso.facultad" class="input-control"></div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" (click)="showCursoModal = false">Cancelar</button>
+          <button class="btn btn-primary" (click)="saveCurso()">Guardar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" *ngIf="showTallerModal">
+      <div class="modal-content">
+        <h3>{{ newTaller.id ? 'Editar' : 'Nuevo' }} Taller</h3>
+        <div class="form-group"><label>Nombre</label><input [(ngModel)]="newTaller.nombre" class="input-control"></div>
+        <div class="form-group"><label>Descripción</label><input [(ngModel)]="newTaller.descripcion" class="input-control"></div>
+        <div class="form-group"><label>Fecha</label><input [(ngModel)]="newTaller.fecha" class="input-control" type="date"></div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" (click)="showTallerModal = false">Cancelar</button>
+          <button class="btn btn-primary" (click)="saveTaller()">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

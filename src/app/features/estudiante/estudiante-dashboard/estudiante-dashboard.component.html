@@ -1,0 +1,189 @@
+<div class="dashboard-layout">
+  <header class="top-nav">
+    <div class="brand">
+      <h2>UTP Evalúa</h2>
+      <span class="badge">Estudiante</span>
+    </div>
+    <div class="user-actions">
+      <button class="logout-btn" (click)="logout()">Cerrar Sesión</button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container" *ngIf="!selectedDocente">
+      <div class="hero-section">
+        <h1>¡Bienvenido a UTP Evalúa, {{ usuarioNombre.split(' ')[0] }}!</h1>
+        <p>Tu opinión es importante para mejorar la calidad educativa. Selecciona un profesor de la lista para evaluarlo.</p>
+      </div>
+
+      <div class="dashboard-grid">
+        <!-- Columna Izquierda -->
+        <div>
+          <div class="section-card">
+            <div class="section-header">
+              <h2>Top Docentes Recientes</h2>
+              <span class="text-secondary">{{ docentes.length }} docentes</span>
+            </div>
+            
+            <div class="grid">
+              <div class="card" *ngFor="let docente of docentes; let i = index">
+                <ng-container *ngIf="docente.fotoUrl && docente.fotoUrl !== '/images/avatars/default.png'; else initialAvatar">
+                  <div class="card-img-custom" [style.backgroundImage]="'url(' + docente.fotoUrl + ')'"></div>
+                </ng-container>
+                <ng-template #initialAvatar>
+                  <div class="card-img-placeholder">
+                    <span class="initials">{{ docente.nombre.charAt(0) }}</span>
+                  </div>
+                </ng-template>
+                <div class="card-body">
+                  <h3>{{ docente.nombre }}</h3>
+                  <p class="subtitle">{{ docente.facultad }} - {{ docente.departamento }}</p>
+                  <div class="stats">
+                    <span class="score">⭐ {{ docente.calificacionPromedio }}</span>
+                    <span class="reviews">({{ docente.totalResenas }} reseñas)</span>
+                  </div>
+                  <button class="btn btn-primary" (click)="seleccionarParaEvaluar(docente)">Evaluar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha -->
+        <div>
+          <div class="section-card">
+            <div class="section-header">
+              <h2>Últimas Reseñas</h2>
+            </div>
+            
+            <div class="feed-grid">
+              <div class="review-card" *ngFor="let res of ultimasResenas">
+                <div class="review-header">
+                  <div class="review-user-info">
+                    <div class="avatar-student">{{ res.estudianteNombre.charAt(0) }}</div>
+                    <div>
+                      <h5>{{ res.estudianteNombre }}</h5>
+                      <span class="review-date">{{ res.fecha }}</span>
+                    </div>
+                  </div>
+                  <div class="rating-badge">
+                    <span>★</span> {{ res.promedio }}
+                  </div>
+                </div>
+                <div class="review-meta">
+                  Actividad: {{ res.cursoNombre }} / Docente: {{ res.docenteNombre }}
+                </div>
+                <div class="review-content">
+                  "{{ res.comentarios || 'Sin comentarios' }}"
+                </div>
+              </div>
+              <div *ngIf="ultimasResenas.length === 0" style="text-align: center; color: #64748b; padding: 1rem;">
+                Aún no hay reseñas registradas.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Formulario de Evaluación -->
+    <div class="container evaluation-form slide-in" *ngIf="selectedDocente">
+      <button class="btn btn-back" (click)="cancelarEvaluacion()">← Volver a la lista</button>
+      
+      <div class="evaluation-form-wrapper form-card">
+        <div class="eval-form-header">
+          <h2>Evaluando a: <span class="highlight">{{ selectedDocente.nombre }}</span></h2>
+          <p>Tus respuestas son anónimas y nos ayudan a mejorar como comunidad académica.</p>
+        </div>
+        
+        <div *ngIf="mensajeExito" class="alert alert-success">
+          {{ mensajeExito }}
+        </div>
+
+        <form (ngSubmit)="enviarEvaluacion()" *ngIf="!mensajeExito">
+          
+          <div class="eval-criteria-list">
+            
+            <div class="criteria-item">
+              <h4 class="criteria-title">1. Claridad y dominio del facilitador</h4>
+              <div class="stars-selector">
+                <input type="radio" id="c1-5" [(ngModel)]="evaluacion.claridadDominio" name="q1" [value]="5"><label for="c1-5">★</label>
+                <input type="radio" id="c1-4" [(ngModel)]="evaluacion.claridadDominio" name="q1" [value]="4"><label for="c1-4">★</label>
+                <input type="radio" id="c1-3" [(ngModel)]="evaluacion.claridadDominio" name="q1" [value]="3"><label for="c1-3">★</label>
+                <input type="radio" id="c1-2" [(ngModel)]="evaluacion.claridadDominio" name="q1" [value]="2"><label for="c1-2">★</label>
+                <input type="radio" id="c1-1" [(ngModel)]="evaluacion.claridadDominio" name="q1" [value]="1"><label for="c1-1">★</label>
+              </div>
+              <div class="stars-labels">
+                <span>Insatisfactorio</span><span>Regular</span><span>Satisfecho</span><span>Muy Satisfecho</span><span>Excelente</span>
+              </div>
+            </div>
+
+            <div class="criteria-item">
+              <h4 class="criteria-title">2. Utilidad del material de apoyo</h4>
+              <div class="stars-selector">
+                <input type="radio" id="c2-5" [(ngModel)]="evaluacion.utilidadMaterial" name="q2" [value]="5"><label for="c2-5">★</label>
+                <input type="radio" id="c2-4" [(ngModel)]="evaluacion.utilidadMaterial" name="q2" [value]="4"><label for="c2-4">★</label>
+                <input type="radio" id="c2-3" [(ngModel)]="evaluacion.utilidadMaterial" name="q2" [value]="3"><label for="c2-3">★</label>
+                <input type="radio" id="c2-2" [(ngModel)]="evaluacion.utilidadMaterial" name="q2" [value]="2"><label for="c2-2">★</label>
+                <input type="radio" id="c2-1" [(ngModel)]="evaluacion.utilidadMaterial" name="q2" [value]="1"><label for="c2-1">★</label>
+              </div>
+              <div class="stars-labels">
+                <span>Insatisfactorio</span><span>Regular</span><span>Satisfecho</span><span>Muy Satisfecho</span><span>Excelente</span>
+              </div>
+            </div>
+
+            <div class="criteria-item">
+              <h4 class="criteria-title">3. Pertinencia de actividades</h4>
+              <div class="stars-selector">
+                <input type="radio" id="c3-5" [(ngModel)]="evaluacion.pertinenciaActividades" name="q3" [value]="5"><label for="c3-5">★</label>
+                <input type="radio" id="c3-4" [(ngModel)]="evaluacion.pertinenciaActividades" name="q3" [value]="4"><label for="c3-4">★</label>
+                <input type="radio" id="c3-3" [(ngModel)]="evaluacion.pertinenciaActividades" name="q3" [value]="3"><label for="c3-3">★</label>
+                <input type="radio" id="c3-2" [(ngModel)]="evaluacion.pertinenciaActividades" name="q3" [value]="2"><label for="c3-2">★</label>
+                <input type="radio" id="c3-1" [(ngModel)]="evaluacion.pertinenciaActividades" name="q3" [value]="1"><label for="c3-1">★</label>
+              </div>
+              <div class="stars-labels">
+                <span>Insatisfactorio</span><span>Regular</span><span>Satisfecho</span><span>Muy Satisfecho</span><span>Excelente</span>
+              </div>
+            </div>
+
+            <div class="criteria-item">
+              <h4 class="criteria-title">4. Organización logística</h4>
+              <div class="stars-selector">
+                <input type="radio" id="c4-5" [(ngModel)]="evaluacion.organizacionLogistica" name="q4" [value]="5"><label for="c4-5">★</label>
+                <input type="radio" id="c4-4" [(ngModel)]="evaluacion.organizacionLogistica" name="q4" [value]="4"><label for="c4-4">★</label>
+                <input type="radio" id="c4-3" [(ngModel)]="evaluacion.organizacionLogistica" name="q4" [value]="3"><label for="c4-3">★</label>
+                <input type="radio" id="c4-2" [(ngModel)]="evaluacion.organizacionLogistica" name="q4" [value]="2"><label for="c4-2">★</label>
+                <input type="radio" id="c4-1" [(ngModel)]="evaluacion.organizacionLogistica" name="q4" [value]="1"><label for="c4-1">★</label>
+              </div>
+              <div class="stars-labels">
+                <span>Insatisfactorio</span><span>Regular</span><span>Satisfecho</span><span>Muy Satisfecho</span><span>Excelente</span>
+              </div>
+            </div>
+
+            <div class="criteria-item">
+              <h4 class="criteria-title">5. Logro de objetivos</h4>
+              <div class="stars-selector">
+                <input type="radio" id="c5-5" [(ngModel)]="evaluacion.logroObjetivos" name="q5" [value]="5"><label for="c5-5">★</label>
+                <input type="radio" id="c5-4" [(ngModel)]="evaluacion.logroObjetivos" name="q5" [value]="4"><label for="c5-4">★</label>
+                <input type="radio" id="c5-3" [(ngModel)]="evaluacion.logroObjetivos" name="q5" [value]="3"><label for="c5-3">★</label>
+                <input type="radio" id="c5-2" [(ngModel)]="evaluacion.logroObjetivos" name="q5" [value]="2"><label for="c5-2">★</label>
+                <input type="radio" id="c5-1" [(ngModel)]="evaluacion.logroObjetivos" name="q5" [value]="1"><label for="c5-1">★</label>
+              </div>
+              <div class="stars-labels">
+                <span>Insatisfactorio</span><span>Regular</span><span>Satisfecho</span><span>Muy Satisfecho</span><span>Excelente</span>
+              </div>
+            </div>
+
+            <div class="criteria-item">
+              <h4 class="criteria-title">Comentarios Adicionales</h4>
+              <textarea [(ngModel)]="evaluacion.comentarios" name="comentarios" rows="4" class="form-control" placeholder="Escribe tus comentarios aquí..."></textarea>
+            </div>
+
+          </div>
+
+          <button type="submit" class="btn btn-success btn-large">Enviar Evaluación</button>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
